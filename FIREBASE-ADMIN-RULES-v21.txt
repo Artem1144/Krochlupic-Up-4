@@ -1,0 +1,47 @@
+KROCHLUPIC-UP v21 — ADMIN RULES
+
+In Firebase Console → Realtime Database → Rules, replace ONLY the existing top-level "admin" object with this object. Keep all other top-level rules unchanged for this limited update.
+
+"admin": {
+  ".read": true,
+  "boost": {
+    ".write": "auth != null && auth.uid === 'PEP6vCPNQtPsEmxQgl1H3PwDd8N2'",
+    ".validate": "newData.hasChildren(['active', 'mult'])",
+    "active": { ".validate": "newData.isBoolean()" },
+    "mult": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100" },
+    "endsAt": { ".validate": "newData.isNumber()" },
+    "by": { ".validate": "newData.isString()" },
+    "byNick": { ".validate": "newData.isString()" },
+    "$other": { ".validate": true }
+  },
+  "events": {
+    "current": {
+      ".write": "auth != null && auth.uid === 'PEP6vCPNQtPsEmxQgl1H3PwDd8N2'",
+      ".validate": "newData.hasChildren(['name', 'mult', 'endsAt'])",
+      "name": { ".validate": "newData.isString() && newData.val().length <= 30" },
+      "mult": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100" },
+      "endsAt": { ".validate": "newData.isNumber()" },
+      "by": { ".validate": "newData.isString()" },
+      "byNick": { ".validate": "newData.isString()" },
+      "$other": { ".validate": true }
+    }
+  },
+  "messages": {
+    "$msgId": {
+      ".write": "auth != null && auth.uid === 'PEP6vCPNQtPsEmxQgl1H3PwDd8N2'",
+      ".validate": "newData.hasChildren(['text', 'ts'])",
+      "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+      "ts": { ".validate": "newData.isNumber()" },
+      "by": { ".validate": "newData.isString()" },
+      "byNick": { ".validate": "newData.isString()" },
+      "$other": { ".validate": true }
+    }
+  }
+}
+
+IMPORTANT LIMITS:
+- This secures writes to admin/boost, admin/events/current and admin/messages only.
+- The supplied rules still leave users, friends, dms, clans, auction, competitions, leaderboard, seasons, gifts and halloween2026 writable by the public. This is NOT full database security.
+- The existing "gift <amount>" command writes to users/$uid/pendingCoins and remains dependent on the currently public users write rule. Do not treat it as protected.
+- Do not add a broad .write rule at /admin; it would override child restrictions.
+- Back up current Rules before publishing. Test with the admin account and a second ordinary account.
